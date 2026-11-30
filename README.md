@@ -52,6 +52,7 @@ All of this projects features are configured through environment variables:
 | REFRESH_INTERVAL  | `5`                                                                    | Time in minutes between updating the locations from the FindMy network |
 | AUTH_FILE         | `\data\auth.json` in docker<br/>`.\data\auth.json` otherwise           | Location of the auth file                                              |
 | KEY_FOLDER        | `\data\keys` in docker<br/>`.\data\keys` otherwise                     | Location of the private key files                                      |
+| VERSION           | `unspecified`                                                          | Version reported at startup (set automatically in released images)     |
 
 # Changelog
 

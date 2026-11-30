@@ -27,9 +27,8 @@ lazy from paho.mqtt.reasoncodes import ReasonCode
 from ownhaystack.findmy_reports import FINDMY_FETCH_URL, build_fetch_request, parse_fetch_response
 from ownhaystack.pypush_gsa_icloud import AppleHeaders
 
-VERSION = "1.0.0"
-
 load_dotenv()
+VERSION = os.environ.get("VERSION", "unspecified")
 TRUSTED_DEVICE = bool(os.environ.get("TRUSTED_DEVICE"))
 APPLE_USERNAME = os.environ["APPLE_USERNAME"]
 APPLE_PASSWORD = os.environ["APPLE_PASSWORD"]
