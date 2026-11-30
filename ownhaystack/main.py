@@ -21,8 +21,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from dotenv import load_dotenv
 from paho.mqtt.enums import CallbackAPIVersion
-from paho.mqtt.properties import Properties
-from paho.mqtt.reasoncodes import ReasonCode
+lazy from paho.mqtt.properties import Properties
+lazy from paho.mqtt.reasoncodes import ReasonCode
 
 from ownhaystack.findmy_reports import FINDMY_FETCH_URL, build_fetch_request, parse_fetch_response
 from ownhaystack.pypush_gsa_icloud import AppleHeaders
@@ -169,7 +169,7 @@ def main() -> None:  # ruff: ignore[complex-structure]
             report = json.loads(msg.payload)
             name = msg.topic.split("/")[-1]
             last_timestamps[name] = int(report.get("tst", 0))
-        except (JSONDecodeError, ValueError):
+        except JSONDecodeError, ValueError:
             return
 
     def on_connect(
