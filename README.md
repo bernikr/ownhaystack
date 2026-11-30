@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2024 bernikr <me@berni.kr>
+
+SPDX-License-Identifier: MIT
+-->
+
 # OwnHaystack (Macless OpenHaystack + Owntracks)
 
 This project is meant as a simpler alternative to [Macless-Haystack](https://github.com/dchristl/macless-haystack),
@@ -57,6 +63,14 @@ All of this projects features are configured through environment variables:
 # Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for the release history.
+
+# License
+
+This project is licensed under the MIT License, except for
+[`ownhaystack/airtag_crypto.py`](ownhaystack/airtag_crypto.py), which is licensed under Apache-2.0
+and derived from [hatomist/openhaystack-python](https://github.com/hatomist/openhaystack-python).
+Releases through v1.0.0 were published under GPL-3.0-or-later; those releases remain available
+under their original license.
 
 # Previous Work
 

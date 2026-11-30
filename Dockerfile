@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2024 bernikr <me@berni.kr>
+#
+# SPDX-License-Identifier: MIT
+
 FROM ghcr.io/astral-sh/uv:trixie-slim AS builder
 SHELL ["sh", "-exc"]
 

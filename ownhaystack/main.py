@@ -1,10 +1,11 @@
-import base64
+# SPDX-FileCopyrightText: 2024 bernikr <me@berni.kr>
+#
+# SPDX-License-Identifier: MIT
+
 import datetime as dt
-import hashlib
 import io
 import json
 import os
-import struct
 import sys
 import time
 import traceback
@@ -15,15 +16,12 @@ from typing import Any, Literal
 import paho.mqtt.client as mqtt
 import requests
 import urllib3
-from cryptography.hazmat.backends import default_backend
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from dotenv import load_dotenv
 from paho.mqtt.enums import CallbackAPIVersion
 lazy from paho.mqtt.properties import Properties
 lazy from paho.mqtt.reasoncodes import ReasonCode
 
+from ownhaystack.airtag_crypto import decrypt_report, load_keys
 from ownhaystack.findmy_reports import FINDMY_FETCH_URL, build_fetch_request, parse_fetch_response
 from ownhaystack.pypush_gsa_icloud import AppleHeaders
 
@@ -51,26 +49,32 @@ def get_auth(
     second_factor: Literal["sms", "trusted_device"] = "sms",
 ) -> tuple[str, str]:
     if AUTH_FILE.exists() and not regenerate:
-        with AUTH_FILE.open("r", encoding="utf-8") as f:
-            j = json.load(f)
-    else:
-        mobileme = apple_headers.icloud_login_mobileme(
-            username=APPLE_USERNAME,
-            password=APPLE_PASSWORD,
-            second_factor=second_factor,
-        )
-        if mobileme["status"] != 0:
-            msg = f"Error logging in Apppe Account: {mobileme['status-message']}"
-            raise Exception(msg)
-        j = {
-            "dsid": mobileme["dsid"],
-            "searchPartyToken": mobileme["delegates"]["com.apple.mobileme"]["service-data"]["tokens"][
-                "searchPartyToken"
-            ],
-        }
-        with AUTH_FILE.open("w", encoding="utf-8") as f:
-            json.dump(j, f)
-    return j["dsid"], j["searchPartyToken"]
+        credentials = json.loads(AUTH_FILE.read_text(encoding="utf-8"))
+        return str(credentials["dsid"]), str(credentials["searchPartyToken"])
+
+    mobileme = apple_headers.icloud_login_mobileme(
+        username=APPLE_USERNAME,
+        password=APPLE_PASSWORD,
+        second_factor=second_factor,
+    )
+    status = mobileme.get("status")
+    if status != 0:
+        msg = f"Apple ID login failed with status {status}: {mobileme.get('status-message')}"
+        raise Exception(msg)
+
+    try:
+        token = mobileme["delegates"]["com.apple.mobileme"]["service-data"]["tokens"]["searchPartyToken"]
+    except (KeyError, TypeError) as e:
+        msg = "Apple ID login response did not contain a search party token"
+        raise ValueError(msg) from e
+
+    dsid = str(mobileme["dsid"])
+    token = str(token)
+    AUTH_FILE.write_text(
+        json.dumps({"dsid": dsid, "searchPartyToken": token}),
+        encoding="utf-8",
+    )
+    return dsid, token
 
 
 def download_reports(tag_ids: list[str], days: int = 7) -> list[dict[str, Any]]:
@@ -104,60 +108,6 @@ def download_reports(tag_ids: list[str], days: int = 7) -> list[dict[str, Any]]:
     res = parse_fetch_response(body)
     print(f"got {len(res)} results")
     return res
-
-
-def load_keys(
-    key_folder: Path,
-) -> tuple[dict[str, ec.EllipticCurvePrivateKey], dict[str, str]]:
-    print(f"loading keys from {key_folder}")
-    names = {}
-    keys = {}
-    for tag_file in key_folder.glob("*.priv_keys"):
-        for tag in tag_file.read_text(encoding="utf-8").strip().split("\n"):
-            priv_key = tag.strip()
-
-            keypair = ec.derive_private_key(
-                int.from_bytes(base64.b64decode(priv_key), byteorder="big"),
-                ec.SECP224R1(),
-                default_backend(),
-            )
-            pubkey_bytes = keypair.public_key().public_numbers().x.to_bytes(28, byteorder="big")
-            public_key_hash = hashes.Hash(hashes.SHA256())
-            public_key_hash.update(pubkey_bytes)
-            s256_b64 = base64.b64encode(public_key_hash.finalize()).decode()
-            keys[s256_b64] = keypair
-            names[s256_b64] = tag_file.stem
-    return keys, names
-
-
-def sha256(data: bytes) -> bytes:
-    digest = hashlib.new("sha256")
-    digest.update(data)
-    return digest.digest()
-
-
-def decrypt_report(payload: str, key: ec.EllipticCurvePrivateKey) -> dict[str, Any]:
-    data = base64.b64decode(payload)
-    adj = len(data) - 88  # check if NULL bytes are present in the data
-
-    eph_key = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP224R1(), data[5 + adj : 62 + adj])
-    shared_key = key.exchange(ec.ECDH(), eph_key)
-    symmetric_key = sha256(shared_key + b"\x00\x00\x00\x01" + data[5 + adj : 62 + adj])
-    decryption_key = symmetric_key[:16]
-    iv = symmetric_key[16:]
-    enc_data = data[62 + adj : 72 + adj]
-    auth_tag = data[72 + adj :]
-
-    decryptor = Cipher(algorithms.AES(decryption_key), modes.GCM(iv, auth_tag), default_backend()).decryptor()
-    decrypted = decryptor.update(enc_data) + decryptor.finalize()
-
-    return {
-        "lat": struct.unpack(">i", decrypted[0:4])[0] / 10000000.0,
-        "lon": struct.unpack(">i", decrypted[4:8])[0] / 10000000.0,
-        "acc": int.from_bytes(decrypted[8:9], "big"),
-        # "status": int.from_bytes(decrypted[9:10], "big"),  # ruff: ignore[commented-out-code]
-        "tst": int.from_bytes(data[0:4], "big") + 978307200,
-    }
 
 
 def main() -> None:  # ruff: ignore[complex-structure]

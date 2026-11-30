@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2024 bernikr <me@berni.kr>
+#
+# SPDX-License-Identifier: MIT
+
 services:
   haystack:
     image: ghcr.io/bernikr/ownhaystack:1.0.0

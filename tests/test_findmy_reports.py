@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 bernikr <me@berni.kr>
+#
+# SPDX-License-Identifier: MIT
+
 # ruff: file-ignore[pytest-unittest-assertion, pytest-unittest-raises-assertion]
 
 import unittest

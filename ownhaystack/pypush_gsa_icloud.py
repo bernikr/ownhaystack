@@ -1,5 +1,18 @@
-# This is a modified version of
+# SPDX-FileCopyrightText: 2024 bernikr <me@berni.kr>
+# SPDX-FileCopyrightText: 2024 Contributors to MatthewKuKanich/FindMyFlipper
+# SPDX-FileCopyrightText: 2024 MatthewKuKanich
+# SPDX-FileCopyrightText: 2023 Contributors to biemster/FindMy
+# SPDX-FileCopyrightText: 2023 biemster
+# SPDX-FileCopyrightText: 2022 JJTech0130 <jjtech@jjtech.dev>
+#
+# SPDX-License-Identifier: MIT
+#
+# Adapted from:
 # https://github.com/MatthewKuKanich/FindMyFlipper/blob/main/AirTagGeneration/cores/pypush_gsa_icloud.py
+# https://github.com/biemster/FindMy/blob/main/pypush_gsa_icloud.py
+# https://gist.github.com/JJTech0130/049716196f5f1751b8944d93e73d3452
+# https://github.com/JJTech0130/grandslam/blob/main/src/grandslam/gsa.py
+
 import base64
 import hashlib
 import hmac

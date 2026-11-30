@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 bernikr <me@berni.kr>
+#
+# SPDX-License-Identifier: MIT
+
 """Request and response helpers for Apple's Find My v2 fetch API."""
 
 from typing import Any

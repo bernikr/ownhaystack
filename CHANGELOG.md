@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 bernikr <me@berni.kr>
+
+SPDX-License-Identifier: MIT
+-->
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
@@ -8,11 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Relicensed the project from GPL v3 to MIT. Prior releases through v1.0.0 remain GPL v3.
 - Source modules now live in the `ownhaystack` package, and the project is installed and started as a module (`python -m ownhaystack`) instead of running `main.py` directly.
 - The Docker image now uses a multi-stage build with a uv builder and a distroless runtime containing only the installed virtualenv and managed Python. It runs as non-root user `65532`, accepts a `VERSION` build arg, and sets `PYTHONUNBUFFERED`.
 - The Docker image workflow now runs on every branch push, adds a major-version tag to release builds, and passes the ref, short commit SHA, and UTC build timestamp to the image as its `VERSION` build arg.
 - The project now targets Python 3.15 (`requires-python = "==3.15.*"`), the `.python-version` pin was removed, and `uv.lock` was regenerated for 3.15-only wheels.
 - The application version is now read from the `VERSION` environment variable (defaulting to `unspecified`) instead of being hardcoded in `ownhaystack/main.py`. The release workflow no longer rewrites the source file.
+- Split the AirTag report decryption and key-derivation helpers into `ownhaystack/airtag_crypto.py`, licensed Apache-2.0 and derived from [hatomist/openhaystack-python](https://github.com/hatomist/openhaystack-python). The rest of the project remains MIT.
 
 ---
 
