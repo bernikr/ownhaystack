@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.1.1] - 2026-11-30
+
 ### Fixed
 - Release Docker images now use the release tag version (for example `1.2.3`) for the image `VERSION` instead of the branch name.
 
