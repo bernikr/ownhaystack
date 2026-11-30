@@ -26,7 +26,7 @@ from paho.mqtt.reasoncodes import ReasonCode
 from findmy_reports import FINDMY_FETCH_URL, build_fetch_request, parse_fetch_response
 from pypush_gsa_icloud import AppleHeaders
 
-VERSION = "0.1.3"
+VERSION = "1.0.0"
 
 load_dotenv()
 TRUSTED_DEVICE = bool(os.environ.get("TRUSTED_DEVICE"))
