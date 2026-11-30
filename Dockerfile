@@ -1,24 +1,32 @@
-FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+FROM ghcr.io/astral-sh/uv:trixie-slim AS builder
+SHELL ["sh", "-exc"]
 
-WORKDIR /app
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_NO_DEV=1 \
+    UV_PYTHON_PREFERENCE=only-managed \
+    UV_PYTHON_INSTALL_DIR=/python \
+    UV_PROJECT_ENVIRONMENT=/venv \
+    UV_PREVIEW_FEATURES=frozen-lockfile
 
-ENV UV_COMPILE_BYTECODE=1
-ENV UV_LINK_MODE=copy
-ENV AUTH_FILE=/data/auth.json
-ENV KEY_FOLDER=/data/keys
-
-COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-install-project --no-dev
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    uv sync --frozen --no-install-project
 
-COPY ownhaystack ./ownhaystack
-# Install the package as a wheel, then drop the source tree so the container
-# runs the installed module rather than the local source directory.
+COPY . /src
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-editable --no-dev \
-    && rm -rf ownhaystack
+    uv sync --locked --no-editable --directory /src
 
-ENV PATH="/app/.venv/bin:$PATH"
+FROM gcr.io/distroless/cc-debian13:latest AS runtime
 
+COPY --from=builder /python /python
+COPY --from=builder /venv /venv
+ENV PATH="/venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1
+
+ARG VERSION
+ENV VERSION=${VERSION:-"unspecified"}
+
+USER 65532:65532
 ENTRYPOINT []
 CMD ["python", "-m", "ownhaystack"]
