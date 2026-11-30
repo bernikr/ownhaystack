@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Source modules now live in the `ownhaystack` package, and the project is installed and started as a module (`python -m ownhaystack`) instead of running `main.py` directly.
 - The Docker image now uses a multi-stage build with a uv builder and a distroless runtime containing only the installed virtualenv and managed Python. It runs as non-root user `65532`, accepts a `VERSION` build arg, and sets `PYTHONUNBUFFERED`.
+- The Docker image workflow now runs on every branch push, adds a major-version tag to release builds, and passes the ref, short commit SHA, and UTC build timestamp to the image as its `VERSION` build arg.
 
 ---
 
