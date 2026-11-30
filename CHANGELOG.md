@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Source modules now live in the `ownhaystack` package, and the project is installed and started as a module (`python -m ownhaystack`) instead of running `main.py` directly.
+
 ---
 
 ## [1.0.0] - 2026-11-30

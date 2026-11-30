@@ -38,7 +38,7 @@ def build_fetch_request(tag_ids: list[str], start_ms: int, end_ms: int) -> dict[
 
 
 def parse_fetch_response(response: object) -> list[dict[str, str]]:
-    """Normalize a v2 fetch response into the ``{"id", "payload"}`` records used by main.py.
+    """Normalize a v2 fetch response into the ``{"id", "payload"}`` records used by ``ownhaystack.main``.
 
     Returns:
         A flat list of records with the hashed advertisement key and encrypted payload.

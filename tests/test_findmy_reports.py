@@ -2,7 +2,7 @@
 
 import unittest
 
-from findmy_reports import build_fetch_request, parse_fetch_response
+from ownhaystack.findmy_reports import build_fetch_request, parse_fetch_response
 
 
 class BuildFetchRequestTests(unittest.TestCase):

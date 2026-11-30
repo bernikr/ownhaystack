@@ -1,10 +1,10 @@
 import base64
 import datetime as dt
-import functools
 import hashlib
 import json
 import os
 import struct
+import sys
 import time
 import traceback
 from json import JSONDecodeError
@@ -23,8 +23,8 @@ from paho.mqtt.enums import CallbackAPIVersion
 from paho.mqtt.properties import Properties
 from paho.mqtt.reasoncodes import ReasonCode
 
-from findmy_reports import FINDMY_FETCH_URL, build_fetch_request, parse_fetch_response
-from pypush_gsa_icloud import AppleHeaders
+from ownhaystack.findmy_reports import FINDMY_FETCH_URL, build_fetch_request, parse_fetch_response
+from ownhaystack.pypush_gsa_icloud import AppleHeaders
 
 VERSION = "1.0.0"
 
@@ -40,8 +40,8 @@ MQTT_USERNAME = os.environ.get("MQTT_USERNAME")
 MQTT_PASSWORD = os.environ.get("MQTT_PASSWORD")
 MQTT_TLS = os.environ.get("MQTT_TLS", "FALSE").upper()
 REFRESH_INTERVAL = int(os.environ.get("REFRESH_INTERVAL", "5")) * 60
-AUTH_FILE = Path(os.environ.get("AUTH_FILE", Path(__file__).parent / "data/auth.json"))
-KEY_FOLDER = Path(os.environ.get("KEY_FOLDER", Path(__file__).parent / "data/keys"))
+AUTH_FILE = Path(os.environ.get("AUTH_FILE", Path.cwd() / "data/auth.json"))
+KEY_FOLDER = Path(os.environ.get("KEY_FOLDER", Path.cwd() / "data/keys"))
 
 
 def get_auth(
@@ -225,13 +225,13 @@ def main() -> None:  # ruff: ignore[complex-structure]
     print("Disconnected from MQTT server")
 
 
-if __name__ == "__main__":
+def run() -> None:
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-    print = functools.partial(print, flush=True)  # ruff: ignore[builtin-variable-shadowing]
+    sys.stdout.reconfigure(line_buffering=True)
     print(f"Ownhaystack {VERSION}")
 
     retries = 0
-    RETRY_WAITS = [5] * 5 + [10] * 3 + [30] * 3 + [60] * 3 + [5 * 60] * 3 + [10 * 60] * 3
+    retry_waits = [5] * 5 + [10] * 3 + [30] * 3 + [60] * 3 + [5 * 60] * 3 + [10 * 60] * 3
     while True:
         try:
             main()
@@ -242,6 +242,6 @@ if __name__ == "__main__":
             print(f"Encountered exception: {e}")
             traceback.print_exc()
             retries += 1
-            seconds = RETRY_WAITS[min(retries, len(RETRY_WAITS) - 1)]
+            seconds = retry_waits[min(retries, len(retry_waits) - 1)]
             print(f"Retrying #{retries} after {seconds} seconds")
             time.sleep(seconds)

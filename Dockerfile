@@ -7,15 +7,18 @@ ENV UV_LINK_MODE=copy
 ENV AUTH_FILE=/data/auth.json
 ENV KEY_FOLDER=/data/keys
 
-ADD pyproject.toml uv.lock /app/
+COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project --no-dev
 
-ADD *.py /app/
+COPY ownhaystack ./ownhaystack
+# Install the package as a wheel, then drop the source tree so the container
+# runs the installed module rather than the local source directory.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev
+    uv sync --frozen --no-editable --no-dev \
+    && rm -rf ownhaystack
 
 ENV PATH="/app/.venv/bin:$PATH"
 
 ENTRYPOINT []
-CMD ["python", "main.py"]
+CMD ["python", "-m", "ownhaystack"]
