@@ -8,11 +8,11 @@ import plistlib as plist
 import uuid
 from datetime import UTC, datetime
 from getpass import getpass
-from typing import Any, Literal, assert_never
+from typing import Any, Literal, assert_never, cast
 
-import pbkdf2
+import pbkdf2  # type: ignore[import-untyped]
 import requests
-import srp._pysrp as srp  # ruff: ignore[import-private-name]
+import srp._pysrp as srp  # type: ignore[import-untyped]  # ruff: ignore[import-private-name]
 from Crypto.Hash import SHA256  # ruff: ignore[suspicious-pycrypto-import]
 from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -27,7 +27,7 @@ def get_anisette_url() -> str:
     print("getting random public anisette server")
     servers = requests.get("https://servers.sidestore.io/servers.json", timeout=5).json()["servers"]
     for server in servers:
-        url = server["address"]
+        url: str = server["address"]
         try:
             r = requests.get(url, timeout=1)
             if r.status_code == requests.codes.ok and r.json():
@@ -86,7 +86,7 @@ class AppleHeaders:
             timeout=10,
         )
 
-        return plist.loads(r.content)
+        return cast("dict[str, Any]", plist.loads(r.content))
 
     def gsa_authenticate(  # ruff: ignore[complex-structure]
         self,
@@ -151,10 +151,10 @@ class AppleHeaders:
         if "au" in r["Status"]:
             print(f"Unknown auth value {r['Status']['au']}")
             return None
-        return spd
+        return cast("dict[str, Any]", spd)
 
     def gsa_authenticated_request(self, parameters: dict[str, Any]) -> dict[str, Any]:
-        body = {
+        body: dict[str, dict[str, Any]] = {
             "Header": {"Version": "1.0.1"},
             "Request": {"cpd": self.generate_cpd()},
         }
@@ -175,7 +175,7 @@ class AppleHeaders:
             timeout=5,
         )
 
-        return plist.loads(resp.content)["Response"]
+        return cast("dict[str, Any]", plist.loads(resp.content)["Response"])
 
     def generate_cpd(self) -> dict[str, Any]:
         cpd = {
@@ -288,7 +288,7 @@ class AppleHeaders:
 
         headers.update(self.generate_anisette_headers())
 
-        body = {"phoneNumber": {"id": 1}, "mode": "sms"}
+        body: dict[str, Any] = {"phoneNumber": {"id": 1}, "mode": "sms"}
 
         # This will send the 2FA code to the user's phone over SMS
         # We don't care about the response, it's just some HTML with a form for entering the code

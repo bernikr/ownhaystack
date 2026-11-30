@@ -26,15 +26,15 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
-#  - repo: local
-#    hooks:
-#      - id: mypy
-#        name: mypy
-#        language: python
-#        entry: uv --no-progress run mypy .
-#        additional_dependencies: ["uv"]
-#        types: [python]
-#        pass_filenames: false
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        language: python
+        entry: uv --no-progress run mypy .
+        additional_dependencies: ["uv"]
+        types: [python]
+        pass_filenames: false
   #- repo: https://codeberg.org/fsfe/reuse-tool
   #  rev: v6.3.0
   #  hooks:

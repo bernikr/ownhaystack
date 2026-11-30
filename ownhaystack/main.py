@@ -1,6 +1,7 @@
 import base64
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 import struct
@@ -136,7 +137,7 @@ def sha256(data: bytes) -> bytes:
     return digest.digest()
 
 
-def decrypt_report(payload: str, key: ec.EllipticCurvePrivateKey) -> dict:
+def decrypt_report(payload: str, key: ec.EllipticCurvePrivateKey) -> dict[str, Any]:
     data = base64.b64decode(payload)
     adj = len(data) - 88  # check if NULL bytes are present in the data
 
@@ -227,7 +228,8 @@ def main() -> None:  # ruff: ignore[complex-structure]
 
 def run() -> None:
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-    sys.stdout.reconfigure(line_buffering=True)
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(line_buffering=True)
     print(f"Ownhaystack {VERSION}")
 
     retries = 0
