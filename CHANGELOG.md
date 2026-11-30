@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.1.0] - 2026-11-30
+
 ### Changed
 - Relicensed the project from GPL v3 to MIT. Prior releases through v1.0.0 remain GPL v3.
 - Source modules now live in the `ownhaystack` package, and the project is installed and started as a module (`python -m ownhaystack`) instead of running `main.py` directly.

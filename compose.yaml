@@ -4,7 +4,7 @@
 
 services:
   haystack:
-    image: ghcr.io/bernikr/ownhaystack:1.0.0
+    image: ghcr.io/bernikr/ownhaystack:1.1.0
     depends_on:
       - mqtt
       - anisette
