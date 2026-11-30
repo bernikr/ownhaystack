@@ -58,9 +58,13 @@ jobs:
           ref: ${{ inputs.version }}
 
       - id: vars
+        env:
+          VERSION_INPUT: ${{ inputs.version || github.ref_name }}
         run: |
-          echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
-          echo "timestamp=$(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_OUTPUT
+          VERSION="${VERSION_INPUT#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "timestamp=$(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> "$GITHUB_OUTPUT"
 
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: push
@@ -68,6 +72,6 @@ jobs:
           push: ${{ github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: VERSION=${{ github.ref_name }} (${{ steps.vars.outputs.sha_short }}, ${{ steps.vars.outputs.timestamp }})
+          build-args: VERSION=${{ steps.vars.outputs.version }} (${{ steps.vars.outputs.sha_short }}, ${{ steps.vars.outputs.timestamp }})
           cache-from: type=gha
           cache-to: type=gha,mode=max
